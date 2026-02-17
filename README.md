@@ -1,81 +1,3 @@
-<<<<<<< HEAD
-# Resume Screening MVP (Backend v2)
-
-This backend facilitates Resume Screening using **Appwrite** for data/auth and **Qdrant** for vector search.
-
-## Features
-
--   **Resume Parsing**: Automatically extracts skills, experience, and contact info from PDF/DOCX resumes.
--   **Vector Search**: Embeds resume text and allows semantic search for candidates matching job descriptions.
--   **Batch Processing**: Recruiter can upload zip archives or multiple resumes for batch processing.
--   **RBAC**: Role-based access control (Recruiter vs Candidate).
-
-## Tech Stack
-
--   **Framework**: FastAPI
--   **Database & Auth**: Appwrite Cloud
--   **Vector Store**: Qdrant (local via Docker)
--   **Background Tasks**: RQ (Redis Queue)
--   **Embeddings**: OpenAI (default) or Local (SentenceTransformers)
-
-## Setup
-
-1.  **Prerequisites**:
-    -   Docker & Docker Compose
-    -   Python 3.10+
-    -   Appwrite Cloud Account (Project ID, API Key)
-
-2.  **Environment Variables**:
-    rename `.env.example` to `env` and fill in the details.
-    
-    ```bash
-    cp .env.example env
-    ```
-
-3.  **Start Services**:
-    ```bash
-    docker-compose up -d
-    ```
-    This starts Qdrant and Redis.
-
-4.  **Install Dependencies**:
-    ```bash
-    pip install -r backend/requirements.txt
-    ```
-
-5.  **Initialize Appwrite**:
-    Run the setup script to create collections and attributes.
-    ```bash
-    python scripts/setup_appwrite.py
-    ```
-
-6.  **Run Backend**:
-    ```bash
-    uvicorn backend.app.main:app --reload
-    ```
-
-7.  **Run Worker**:
-    ```bash
-    # Linux/Mac
-    rq worker resumes --url redis://localhost:6379/0
-
-    # Windows
-    rq worker resumes --worker-class rq.SimpleWorker --url redis://localhost:6379/0
-    ```
-
-## API Documentation
-
-Access the Swagger UI at `http://localhost:8000/docs`.
-
-## Testing
-
-Run tests using pytest:
-
-```bash
-# Run v2 API tests
-python -m pytest backend/tests/test_api_v2.py
-```
-=======
 # 📄 AI-Powered Resume Screening System
 
 An intelligent resume screening platform that uses **Google Gemini AI** for parsing, scoring, and ranking job candidates. Built with a **React** frontend and **FastAPI** backend, integrated with **Appwrite** for authentication & storage, **Qdrant** for vector similarity search, and **Google Gemini** for AI-powered analysis.
@@ -141,54 +63,31 @@ This application automates the resume screening process for recruiters while pro
 ## 📂 Project Structure
 
 ```
-resume-screener/
-├── resume-screener-frontend/        # React Frontend
-│   ├── src/
-│   │   ├── components/              # Reusable UI components
-│   │   │   ├── analytics/           # Chart components
-│   │   │   ├── application/         # Application-related UI
-│   │   │   ├── candidates/          # Candidate details/cards
-│   │   │   ├── common/              # Button, Card, Modal, Toast, etc.
-│   │   │   ├── jobs/                # Job cards and forms
-│   │   │   └── layout/              # Navbar, DashboardLayout
-│   │   ├── config/                  # Appwrite config, env, theme
-│   │   ├── hooks/                   # Custom React hooks
-│   │   ├── pages/
-│   │   │   ├── auth/                # Login, Register
-│   │   │   ├── candidate/           # JobBrowse, Apply, MyApplications
-│   │   │   ├── recruiter/           # Dashboard, BatchUpload, Analytics
-│   │   │   ├── public/              # Home page
-│   │   │   └── error/               # 404 page
-│   │   ├── routes/                  # ProtectedRoute, RoleBasedRoute
-│   │   ├── services/                # API client, auth service
-│   │   ├── store/                   # Zustand state stores
-│   │   └── utils/                   # Helpers, formatters, validators
-│   ├── package.json
-│   └── vite.config.js
-│
-├── Resume_Screener/                 # Python Backend
-│   ├── backend/
-│   │   └── app/
-│   │       ├── api.py               # All FastAPI route handlers
-│   │       ├── main.py              # App entry point & middleware
-│   │       ├── models.py            # Pydantic models
-│   │       ├── schemas.py           # Request/response schemas
-│   │       ├── worker.py            # Resume processing pipeline
-│   │       ├── core/
-│   │       │   ├── config.py        # Environment settings
-│   │       │   └── appwrite.py      # Appwrite client singleton
-│   │       └── services/
-│   │           ├── embeddings.py    # Google embedding service
-│   │           ├── gpt_parser.py    # Gemini resume parser
-│   │           ├── llm.py           # Gemini LLM service
-│   │           ├── scorer.py        # Candidate-job scoring
-│   │           ├── vector_store.py  # Qdrant vector DB client
-│   │           └── util.py          # Shared utilities
-│   ├── .env                         # Environment variables (DO NOT COMMIT)
-│   ├── .env.example                 # Template for .env
-│   └── backend/requirements.txt     # Python dependencies
-│
-└── README.md                        # This file
+Resume_Screener/
+├── backend/
+│   └── app/
+│       ├── api.py               # All FastAPI route handlers
+│       ├── main.py              # App entry point & middleware
+│       ├── models.py            # Pydantic models
+│       ├── schemas.py           # Request/response schemas
+│       ├── worker.py            # Resume processing pipeline
+│       ├── core/
+│       │   ├── config.py        # Environment settings
+│       │   ├── appwrite.py      # Appwrite client singleton
+│       │   ├── auth.py          # Authentication middleware
+│       │   ├── exceptions.py    # Custom exceptions
+│       │   └── logging_config.py
+│       └── services/
+│           ├── embeddings.py    # Google embedding service
+│           ├── gpt_parser.py    # Gemini resume parser
+│           ├── llm.py           # Gemini LLM service
+│           ├── scorer.py        # Candidate-job scoring
+│           ├── vector_store.py  # Qdrant vector DB client
+│           └── util.py          # Shared utilities
+├── .env                         # Environment variables (DO NOT COMMIT)
+├── .env.example                 # Template for .env
+├── backend/requirements.txt     # Python dependencies
+└── docker-compose.yml           # Optional: local Qdrant/Redis
 ```
 
 ---
@@ -218,7 +117,7 @@ Before setting up, make sure you have:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/resume-screener.git
+git clone https://github.com/izzychils/resume-screener.git
 cd resume-screener
 ```
 
@@ -297,15 +196,15 @@ uvicorn backend.app.main:app --reload
 
 The API will be available at `http://127.0.0.1:8000`
 
+API docs available at `http://127.0.0.1:8000/docs` (Swagger UI)
+
 ---
 
 ### 3. Frontend Setup
 
+> **Ensure you have [Node.js](https://nodejs.org/) installed first!** The frontend will not work without it.
 
 ```bash
-#Ensure you have node.js downloaded if not nothing would work
-search up node.js on google to download it 
-
 # Navigate to frontend (from project root)
 cd resume-screener-frontend
 
@@ -459,4 +358,3 @@ Resume Upload → Text Extraction → Gemini Parsing → Embedding → Qdrant St
 ## 📝 License
 
 This project is for educational purposes.
->>>>>>> 6e59b0a15b2a9633b8bc1e9917a8f661f920c7e4
