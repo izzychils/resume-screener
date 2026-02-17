@@ -2,6 +2,7 @@ import os
 import tempfile
 import logging
 import json
+import warnings
 from rq import Queue
 from redis import Redis
 from appwrite.services.databases import Databases
@@ -18,9 +19,16 @@ from .schemas import CandidateCreate, Application
 if os.getenv("RQ_WORKER_LOGGING") == "true":
     setup_logging()
 
+# Suppress Appwrite SDK deprecation warnings globally
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+
 # Setup Redis connection
-redis_conn = Redis.from_url(settings.REDIS_URL)
-queue = Queue('resumes', connection=redis_conn)
+try:
+    redis_conn = Redis.from_url(settings.REDIS_URL)
+    queue = Queue('resumes', connection=redis_conn)
+except Exception:
+    redis_conn = None
+    queue = None
 
 logger = logging.getLogger(__name__)
 

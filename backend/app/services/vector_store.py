@@ -15,7 +15,25 @@ class VectorStore:
     @property
     def client(self):
         if not self._client:
-            self._client = QdrantClient(url=settings.QDRANT_URL, api_key=settings.QDRANT_API_KEY)
+            try:
+                if settings.QDRANT_URL and settings.QDRANT_URL != "http://localhost:6333":
+                    # Remote Qdrant (cloud)
+                    self._client = QdrantClient(
+                        url=settings.QDRANT_URL,
+                        api_key=settings.QDRANT_API_KEY or None
+                    )
+                else:
+                    # Try local Qdrant first, fall back to in-memory
+                    try:
+                        test_client = QdrantClient(url=settings.QDRANT_URL)
+                        test_client.get_collections()  # quick connectivity check
+                        self._client = test_client
+                    except Exception:
+                        logger.warning("Local Qdrant not available — using in-memory mode")
+                        self._client = QdrantClient(":memory:")
+            except Exception as e:
+                logger.warning(f"Qdrant connection failed — using in-memory mode: {e}")
+                self._client = QdrantClient(":memory:")
             self._ensure_collection()
         return self._client
 
@@ -27,9 +45,6 @@ class VectorStore:
             if info.config.params.vectors.size != desired_dim:
                 logger.warning(f"Collection dimension mismatch (Expected: {desired_dim}, Got: {info.config.params.vectors.size}). Recreating collection...")
                 self._client.delete_collection(self.collection_name)
-                # Helper to re-create immediately? or let recursion/error handling logic work?
-                # The generic except block below would catch and create.
-                # raising Exception to trigger the except block below
                 raise Exception("Collection deleted due to dimension mismatch")
         except Exception:
             # Create collection if not exists or was deleted
@@ -43,6 +58,10 @@ class VectorStore:
         """
         Upserts an embedding into Qdrant. Returns the vector ID (UUID).
         """
+        if not embedding:
+            logger.warning("Empty embedding — skipping upsert")
+            return ""
+            
         vector_id = str(uuid.uuid4())
         
         self.client.upsert(
@@ -62,6 +81,9 @@ class VectorStore:
         Search for similar vectors. 
         Returns list of (id, score, metadata).
         """
+        if not query_embedding:
+            return []
+            
         response = self.client.query_points(
             collection_name=self.collection_name,
             query=query_embedding,

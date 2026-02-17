@@ -8,13 +8,21 @@ class JobBase(BaseModel):
     description: str
     requirements: str
     is_active: bool = True
-    recruiter_id: str
+    # Enriched fields for better AI matching
+    experience_level: Optional[str] = None   # Entry, Mid, Senior, Lead, Principal
+    job_type: Optional[str] = None           # Full-time, Part-time, Contract, Internship
+    location: Optional[str] = None
+    salary_range: Optional[str] = None
+    key_skills: List[str] = []               # Structured skill tags
 
 class JobCreate(JobBase):
+    """Client sends this — recruiter_id is set server-side from the JWT."""
     pass
 
 class Job(JobBase):
+    """Read model — includes server-set fields."""
     id: str = Field(alias="$id")
+    recruiter_id: Optional[str] = None
     created_at: str = Field(alias="$createdAt")
     updated_at: str = Field(alias="$updatedAt")
 
@@ -48,7 +56,8 @@ class ApplicationBase(BaseModel):
     job_id: str
     candidate_id: str
     resume_file_id: str
-    status: str = "pending" # pending, parsed, embedded, reviewed
+    applicant_user_id: Optional[str] = None  # Links to the auth'd user who applied
+    status: str = "pending" # pending, processed, failed, error
 
 class ApplicationCreate(ApplicationBase):
     pass
@@ -60,7 +69,8 @@ class Application(ApplicationBase):
     parsed_summary: Optional[str] = None
     embedding_id: Optional[str] = None
     batch_id: Optional[str] = None
-    match_score: Optional[float] = None # Not stored in DB, but returned in search
+    match_score: Optional[float] = None
+    score_breakdown: Optional[dict] = None
     
     class Config:
         populate_by_name = True

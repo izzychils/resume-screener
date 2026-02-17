@@ -39,7 +39,10 @@ def require_recruiter(user: dict = Depends(get_current_user)):
     return user
 
 def require_candidate(user: dict = Depends(get_current_user)):
-    # Basic check, any auth user can be candidate? 
-    # Or strict 'candidate' label?
-    # Let's assume default is candidate unless specified.
+    """Require the user to have the 'candidate' label."""
+    if 'candidate' not in user.get('labels', []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied: Candidate role required",
+        )
     return user
