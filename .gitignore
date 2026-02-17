@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Environment variables (contains secrets!)
+.env
+!.env.example
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Build output
+resume-screener-frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+backend/logs/
+*.log
+
+# Temp files
+*.tmp
+_fix_filter.py
+_routes.py
+_routes_out.txt
+
+# Gemini / Agent
+.gemini/
+.antigravityignore
+.agent/
